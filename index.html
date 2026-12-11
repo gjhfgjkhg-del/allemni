@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة علمني | الدروس المسجلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --whatsapp: #25d366;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.admin { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+    .pill.active { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .pill.pending { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
+    .pill.removed { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 16px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-sm { padding: 6px 12px; font-size: 0.88rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Inputs */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+    }
+    .textarea { min-height: 82px; resize: vertical; }
+
+    /* Auth / Center Screens */
+    .center-box {
+      max-width: 460px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .center-box h1, .center-box h2 { margin-top: 8px; margin-bottom: 8px; }
+    .muted { color: var(--muted); }
+
+    .google-btn {
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      padding: 12px 20px;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .google-btn:hover { background: #f8fafc; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grids */
+    .grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+    .stats-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-num { font-size: 1.7rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .stat-label { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+
+    /* Course Card */
+    .course-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .teacher-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .teacher-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    /* Video Player & Lessons */
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .player-wrap iframe, .player-wrap video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .lesson-item.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 800;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--success); }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .space-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">ع</div>
+        <span>منصة علمني</span>
+      </div>
+      <div id="topbarActions" class="user-actions hidden">
+        <span id="userBadge" class="pill"></span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" type="button">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Loading -->
+    <section id="loadingView" class="center-box card">
+      <h2>جاري التحميل...</h2>
+      <p class="muted">لحظة واحدة من فضلك</p>
+    </section>
+
+    <!-- 1. Login View -->
+    <section id="loginView" class="center-box card hidden">
+      <div class="brand-logo" style="margin: 0 auto 12px; width: 56px; height: 56px; font-size: 1.6rem;">ع</div>
+      <h1>مرحبًا بك في منصة علمني</h1>
+      <p class="muted" style="margin-bottom: 22px;">منصة الدروس المسجلة. سجّل الدخول بحساب جوجل للبدء أو متابعة دروسك.</p>
+      <button id="googleLoginBtn" class="btn google-btn btn-block" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.7c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.7-5 6.8-5z"/>
+        </svg>
+        الدخول بحساب جوجل
+      </button>
+    </section>
+
+    <!-- 2. Complete Name (First Time Student) -->
+    <section id="nameSetupView" class="center-box card hidden">
+      <h2>أهلاً بك في منصة علمني</h2>
+      <p class="muted">اكتب اسمك الكامل ليظهر للمدير عند مراجعة حسابك.</p>
+      <form id="nameSetupForm" style="text-align: right; margin-top: 16px;">
+        <div class="field">
+          <label for="studentFullName">الاسم الكامل</label>
+          <input id="studentFullName" class="input" type="text" required minlength="3" placeholder="مثال: أحمد محمود علي" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">حفظ ومتابعة</button>
+      </form>
+    </section>
+
+    <!-- 3. Pending / Removed Student View -->
+    <section id="statusView" class="center-box card hidden">
+      <div id="statusBadge" class="pill pending" style="display:inline-block; margin-bottom:10px;">قيد المراجعة</div>
+      <h2 id="statusTitle">حسابك قيد المراجعة</h2>
+      <p id="statusDesc" class="muted"></p>
+      <div style="background: var(--surface-2); border:1px dashed var(--border); border-radius:12px; padding:14px; margin:16px 0;">
+        <div class="muted" style="font-size:0.86rem;">رقمك الخاص (ID)</div>
+        <div id="studentIdDisplay" style="font-size:1.8rem; font-weight:800; color:var(--primary);">#---</div>
+      </div>
+      <a id="whatsappContactBtn" class="btn btn-whatsapp btn-block" target="_blank" rel="noopener">
+        تواصل مع الإدارة على واتساب (01145083955)
+      </a>
+      <button id="refreshStatusBtn" class="btn btn-outline btn-block" style="margin-top:10px;" type="button">
+        تحديث الحالة
+      </button>
+    </section>
+
+    <!-- 4. Active Student Area -->
+    <section id="studentView" class="hidden">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="space-between">
+          <div>
+            <strong id="studentWelcomeName">مرحبًا</strong>
+            <span id="studentWelcomeId" class="pill" style="margin-right: 6px;"></span>
+          </div>
+          <a id="studentWaQuick" class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener">واتساب الإدارة</a>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-student-tab="my-courses" type="button">كورساتي</button>
+        <button class="tab-btn" data-student-tab="search" type="button">البحث عن الكورسات</button>
+      </div>
+
+      <!-- Tab: My Courses -->
+      <div id="studentMyCoursesTab">
+        <div id="myCoursesGrid" class="grid"></div>
+      </div>
+
+      <!-- Tab: Search All Courses -->
+      <div id="studentSearchTab" class="hidden">
+        <div class="field">
+          <input id="courseSearchInput" class="input" type="search" placeholder="ابحث باسم الكورس أو اسم المدرس..." />
+        </div>
+        <div id="allCoursesGrid" class="grid"></div>
+      </div>
+
+      <!-- Course Player View -->
+      <div id="coursePlayerView" class="hidden">
+        <button id="backFromCourseBtn" class="btn btn-outline btn-sm" style="margin-bottom:14px;" type="button">← العودة للكورسات</button>
+        <div class="card">
+          <h2 id="playerCourseTitle" style="margin-top:0;"></h2>
+          <p id="playerCourseMeta" class="muted" style="margin-top:-6px;"></p>
+          <div id="videoContainer" class="player-wrap"></div>
+          <h3 id="currentLessonTitle" style="margin-top:0;">اختر درسًا للمشاهدة</h3>
+          <div id="courseLessonsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Admin Dashboard Area -->
+    <section id="adminView" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" data-admin-tab="dashboard" type="button">لوحة التحكم</button>
+        <button class="tab-btn" data-admin-tab="students" type="button">الطلاب</button>
+        <button class="tab-btn" data-admin-tab="teachers" type="button">المدرسون</button>
+        <button class="tab-btn" data-admin-tab="courses" type="button">الكورسات</button>
+        <button class="tab-btn" data-admin-tab="lessons" type="button">الدروس</button>
+        <button class="tab-btn" data-admin-tab="email-settings" type="button">إعدادات الإيميل</button>
+      </div>
+
+      <!-- Admin Tab 1: Dashboard -->
+      <div id="adminDashboardTab">
+        <div class="stats-grid" id="globalStatsGrid"></div>
+        <div class="card">
+          <h3 style="margin-top:0;">إحصائيات المدرسين</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المدرس</th>
+                  <th>عدد الكورسات</th>
+                  <th>إجمالي المسجلين</th>
+                  <th>مفعّل</th>
+                  <th>مُزال</th>
+                </tr>
+              </thead>
+              <tbody id="teacherStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">إحصائيات الكورسات</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الكورس</th>
+                  <th>المدرس</th>
+                  <th>الحالة</th>
+                  <th>مفعّل</th>
+                  <th>مُزال</th>
+                </tr>
+              </thead>
+              <tbody id="courseStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 2: Students -->
+      <div id="adminStudentsTab" class="hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="row-flex">
+            <input id="adminStudentSearch" class="input" style="flex:1; min-width:200px;" type="search" placeholder="ابحث بالاسم أو الإيميل أو الرقم..." />
+            <select id="adminStudentFilter" class="select" style="width:auto; min-width:150px;">
+              <option value="all">كل الحالات</option>
+              <option value="pending">قيد المراجعة</option>
+              <option value="active">مفعّل</option>
+              <option value="removed">مُزال</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>الاسم</th>
+                <th>الإيميل</th>
+                <th>الحالة</th>
+                <th>الكورسات المفعّلة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="adminStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab 3: Teachers -->
+      <div id="adminTeachersTab" class="hidden">
+        <div class="space-between" style="margin-bottom:14px;">
+          <h3 style="margin:0;">إدارة المدرسين</h3>
+          <button id="addTeacherBtn" class="btn btn-primary btn-sm" type="button">+ إضافة مدرس</button>
+        </div>
+        <div id="adminTeachersGrid" class="grid"></div>
+      </div>
+
+      <!-- Admin Tab 4: Courses -->
+      <div id="adminCoursesTab" class="hidden">
+        <div class="space-between" style="margin-bottom:14px;">
+          <h3 style="margin:0;">إدارة الكورسات</h3>
+          <button id="addCourseBtn" class="btn btn-primary btn-sm" type="button">+ إضافة كورس</button>
+        </div>
+        <div id="adminCoursesGrid" class="grid"></div>
+      </div>
+
+      <!-- Admin Tab 5: Lessons -->
+      <div id="adminLessonsTab" class="hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="space-between">
+            <div style="flex:1; min-width:220px;">
+              <label for="lessonCourseSelect" style="font-weight:700; display:block; margin-bottom:6px;">اختر الكورس لإدارة دروسه</label>
+              <select id="lessonCourseSelect" class="select"></select>
+            </div>
+            <button id="addLessonBtn" class="btn btn-primary btn-sm" type="button">+ إضافة درس</button>
+          </div>
+        </div>
+        <div id="adminLessonsList"></div>
+      </div>
+
+      <!-- Admin Tab 6: Email Settings -->
+      <div id="adminEmailSettingsTab" class="hidden">
+        <div class="card" style="max-width:560px;">
+          <h3 style="margin-top:0;">إعداد إرسال إيميل التفعيل التلقائي (EmailJS)</h3>
+          <p class="muted">عند ربط حسابك المجاني في EmailJS هنا، سيصل للطالب إيميل تلقائي على جيميله بمجرد موافقتك عليه. (وإذا تركتها فارغة، سيظهر لك زر إرسال سريع عبر Gmail بعد الموافقة).</p>
+          <form id="emailSettingsForm">
+            <div class="field">
+              <label for="ejsPublicKey">Public Key</label>
+              <input id="ejsPublicKey" class="input" type="text" placeholder="مثال: xYz123..." />
+            </div>
+            <div class="field">
+              <label for="ejsServiceId">Service ID</label>
+              <input id="ejsServiceId" class="input" type="text" placeholder="مثال: service_abc123" />
+            </div>
+            <div class="field">
+              <label for="ejsTemplateId">Template ID</label>
+              <input id="ejsTemplateId" class="input" type="text" placeholder="مثال: template_xyz789" />
+            </div>
+            <button class="btn btn-primary" type="submit">حفظ إعدادات الإيميل</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">عنوان</h3>
+        <button id="modalCloseBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ====== إعدادات منصة علمني ======
+    const SUPABASE_URL = 'https://qwhbdqoziywysyveqpd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6xIw16OKlnbhQM91uAcVfw_8IP8HEkp';
+    const ADMIN_WA_INTL = '201145083955';
+    const ADMIN_WA_LOCAL = '01145083955';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const state = {
+      user: null,
+      isAdmin: false,
+      student: null,
+      teachers: [],
+      courses: [],
+      enrollments: [],
+      allStudents: [],
+      allEnrollments: [],
+      allLessons: [],
+      currentCourseLessons: [],
+      activeLessonId: null,
+      emailConfig: JSON.parse(localStorage.getItem('allemni_emailjs') || '{}')
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = 'info') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showOnlySection(sectionId) {
+      ['loadingView', 'loginView', 'nameSetupView', 'statusView', 'studentView', 'adminView']
+        .forEach(id => $(id).classList.add('hidden'));
+      $(sectionId).classList.remove('hidden');
+    }
+
+    function statusLabel(s) {
+      if (s === 'active') return 'مفعّل';
+      if (s === 'removed') return 'مُزال';
+      return 'قيد المراجعة';
+    }
+
+    function waLink(message) {
+      return `https://wa.me/${ADMIN_WA_INTL}?text=${encodeURIComponent(message)}`;
+    }
+
+    function openModal(title, html) {
+      $('modalTitle').textContent = title;
+      $('modalBody').innerHTML = html;
+      $('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      $('modalBackdrop').classList.add('hidden');
+      $('modalBody').innerHTML = '';
+    }
+
+    $('modalCloseBtn').addEventListener('click', closeModal);
+    $('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target === $('modalBackdrop')) closeModal();
+    });
+
+    // ====== المصادقة ======
+    async function initApp() {
+      showOnlySection('loadingView');
+      const { data: { session }, error } = await sb.auth.getSession();
+      if (error) {
+        showToast('حدث خطأ في الاتصال: ' + error.message, 'error');
+      }
+      await handleSession(session);
+
+      sb.auth.onAuthStateChange(async (_event, newSession) => {
+        await handleSession(newSession);
+      });
+    }
+
+    async function handleSession(session) {
+      if (!session || !session.user) {
+        state.user = null;
+        $('topbarActions').classList.add('hidden');
+        showOnlySection('loginView');
+        return;
+      }
+
+      state.user = session.user;
+      $('topbarActions').classList.remove('hidden');
+
+      // تحقق هل المستخدم مدير
+      const { data: adminRow } = await sb
+        .from('admins')
+        .select('email')
+        .ilike('email', state.user.email || '')
+        .maybeSingle();
+
+      state.isAdmin = Boolean(adminRow);
+
+      if (state.isAdmin) {
+        $('userBadge').textContent = 'المدير: محمد';
+        $('userBadge').className = 'pill admin';
+        showOnlySection('adminView');
+        await loadAdminData();
+        return;
+      }
+
+      // الطالب
+      const { data: studentRow, error: sErr } = await sb
+        .from('students')
+        .select('*')
+        .eq('user_id', state.user.id)
+        .maybeSingle();
+
+      if (sErr) {
+        showToast('تعذر تحميل بيانات الطالب', 'error');
+        return;
+      }
+
+      if (!studentRow) {
+        $('userBadge').textContent = state.user.email;
+        $('userBadge').className = 'pill';
+        const suggested = state.user.user_metadata?.full_name || '';
+        $('studentFullName').value = suggested;
+        showOnlySection('nameSetupView');
+        return;
+      }
+
+      state.student = studentRow;
+      $('userBadge').textContent = `${studentRow.name} (#${studentRow.id})`;
+      $('userBadge').className = `pill ${studentRow.status}`;
+
+      if (studentRow.status !== 'active') {
+        renderStatusScreen(studentRow);
+        showOnlySection('statusView');
+        return;
+      }
+
+      showOnlySection('studentView');
+      await loadStudentData();
+    }
+
+    $('googleLoginBtn').addEventListener('click', async () => {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) showToast('تعذر تسجيل الدخول: ' + error.message, 'error');
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      showToast('تم تسجيل الخروج');
+    });
+
+    $('nameSetupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('studentFullName').value.trim();
+      if (name.length < 3) return;
+      const { data, error } = await sb
+        .from('students')
+        .insert({
+          user_id: state.user.id,
+          name,
+          email: state.user.email,
+          status: 'pending'
+        })
+        .select()
+        .single();
+      if (error) {
+        showToast('خطأ في حفظ الاسم: ' + error.message, 'error');
+        return;
+      }
+      state.student = data;
+      showToast('تم تسجيل حسابك بنجاح', 'success');
+      renderStatusScreen(data);
+      showOnlySection('statusView');
+    });
+
+    function renderStatusScreen(student) {
+      $('studentIdDisplay').textContent = `#${student.id}`;
+      $('statusBadge').textContent = statusLabel(student.status);
+      $('statusBadge').className = `pill ${student.status}`;
+
+      if (student.status === 'removed') {
+        $('statusTitle').textContent = 'تم إيقاف اشتراكك حاليًا';
+        $('statusDesc').textContent = 'تم سحب صلاحية الدخول من حسابك. إذا رغبت في تجديد الاشتراك، تواصل مع الإدارة على واتساب.';
+      } else {
+        $('statusTitle').textContent = 'حسابك قيد المراجعة';
+        $('statusDesc').textContent = 'تواصل مع الإدارة على واتساب لإتمام الاشتراك وتفعيل الكورس الخاص بك.';
+      }
+
+      const msg = `مرحبًا، أنا الطالب ${student.name}\nرقمي في منصة علمني: #${student.id}\nالإيميل: ${student.email}\nأرغب في تفعيل اشتراكي.`;
+      $('whatsappContactBtn').href = waLink(msg);
+    }
+
+    $('refreshStatusBtn').addEventListener('click', async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      await handleSession(session);
+    });
+
+    // ====== شاشات الطالب ======
+    async function loadStudentData() {
+      const s = state.student;
+      $('studentWelcomeName').textContent = `مرحبًا، ${s.name}`;
+      $('studentWelcomeId').textContent = `رقمك: #${s.id}`;
+      $('studentWaQuick').href = waLink(`مرحبًا، أنا الطالب ${s.name} (#${s.id}) في منصة علمني.`);
+
+      const [tRes, cRes, eRes] = await Promise.all([
+        sb.from('teachers').select('*').order('name'),
+        sb.from('courses').select('*').eq('is_visible', true).order('created_at', { ascending: false }),
+        sb.from('enrollments').select('*').eq('student_id', s.id).eq('status', 'active')
+      ]);
+
+      state.teachers = tRes.data || [];
+      state.courses = cRes.data || [];
+      state.enrollments = eRes.data || [];
+
+      renderStudentCourses();
+    }
+
+    function teacherById(id) {
+      return state.teachers.find(t => t.id === id) || { name: 'مدرس', avatar_url: '' };
+    }
+
+    function isEnrolled(courseId) {
+      return state.enrollments.some(e => e.course_id === courseId && e.status === 'active');
+    }
+
+    function renderCourseCard(course, enrolled) {
+      const t = teacherById(course.teacher_id);
+      const avatar = t.avatar_url
+        ? `<img src="${escapeHtml(t.avatar_url)}" class="teacher-avatar" alt="" />`
+        : `<span class="teacher-avatar">${escapeHtml((t.name || 'م').charAt(0))}</span>`;
+
+      const actionBtn = enrolled
+        ? `<button class="btn btn-primary btn-block" onclick="openCourse(${course.id})">دخول الكورس ومشاهدة الدروس</button>`
+        : `<a class="btn btn-outline btn-block" target="_blank" rel="noopener" href="${waLink(`مرحبًا، أنا الطالب ${state.student.name} (#${state.student.id}) وأرغب في الاشتراك في كورس: ${course.title}`)}">غير مسجل — اشترك عبر واتساب</a>`;
+
+      return `
+        <div class="card course-card">
+          <div>
+            <div class="space-between" style="margin-bottom:8px;">
+              <div class="teacher-chip">${avatar}<span>${escapeHtml(t.name)}</span></div>
+              ${enrolled ? '<span class="pill active">مفعّل لك</span>' : '<span class="pill">غير مشترك</span>'}
+            </div>
+            <h3 style="margin:6px 0;">${escapeHtml(course.title)}</h3>
+            <p class="muted" style="margin:0; font-size:0.92rem;">${escapeHtml(course.description || 'كورس مسجل')}</p>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }
+
+    function renderStudentCourses() {
+      const enrolledCourses = state.courses.filter(c => isEnrolled(c.id));
+      $('myCoursesGrid').innerHTML = enrolledCourses.length
+        ? enrolledCourses.map(c => renderCourseCard(c, true)).join('')
+        : `<div class="card" style="grid-column:1/-1; text-align:center;">
+             <p class="muted">لا توجد كورسات مفعّلة لك حاليًا. تواصل مع الإدارة أو ابحث في تبويب "البحث عن الكورسات".</p>
+           </div>`;
+
+      filterAndRenderSearchCourses();
+    }
+
+    function filterAndRenderSearchCourses() {
+      const q = ($('courseSearchInput').value || '').trim().toLowerCase();
+      const filtered = state.courses.filter(c => {
+        const t = teacherById(c.teacher_id);
+        return !q || c.title.toLowerCase().includes(q) || (t.name || '').toLowerCase().includes(q);
+      });
+
+      $('allCoursesGrid').innerHTML = filtered.length
+        ? filtered.map(c => renderCourseCard(c, isEnrolled(c.id))).join('')
+        : `<div class="card" style="grid-column:1/-1; text-align:center;"><p class="muted">لا توجد نتائج مطابقة لبحثك.</p></div>`;
+    }
+
+    $('courseSearchInput').addEventListener('input', filterAndRenderSearchCourses);
+
+    document.querySelectorAll('[data-student-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-student-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        $('coursePlayerView').classList.add('hidden');
+        const tab = btn.dataset.studentTab;
+        $('studentMyCoursesTab').classList.toggle('hidden', tab !== 'my-courses');
+        $('studentSearchTab').classList.toggle('hidden', tab !== 'search');
+      });
+    });
+
+    window.openCourse = async function(courseId) {
+      if (!isEnrolled(courseId)) {
+        showToast('هذا الكورس غير مفعّل لك', 'error');
+        return;
+      }
+      const course = state.courses.find(c => c.id === courseId);
+      const t = teacherById(course.teacher_id);
+      $('studentMyCoursesTab').classList.add('hidden');
+      $('studentSearchTab').classList.add('hidden');
+      $('coursePlayerView').classList.remove('hidden');
+
+      $('playerCourseTitle').textContent = course.title;
+      $('playerCourseMeta').textContent = `المدرس: ${t.name}`;
+      $('videoContainer').innerHTML = '';
+      $('courseLessonsList').innerHTML = '<p class="muted">جاري تحميل الدروس...</p>';
+
+      const { data: lessons, error } = await sb
+        .from('lessons')
+        .select('*')
+        .eq('course_id', courseId)
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        showToast('تعذر تحميل الدروس', 'error');
+        return;
+      }
+
+      state.currentCourseLessons = lessons || [];
+      if (!state.currentCourseLessons.length) {
+        $('currentLessonTitle').textContent = 'لا توجد دروس مضافة بعد';
+        $('courseLessonsList').innerHTML = '<p class="muted">سيتم إضافة الدروس قريبًا.</p>';
+        return;
+      }
+
+      playLesson(state.currentCourseLessons[0].id);
+    };
+
+    function buildVideoPlayerHtml(url) {
+      const clean = (url || '').trim();
+      // YouTube
+      const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      // Google Drive
+      const gdMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (gdMatch) {
+        return `<iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" allow="autoplay" allowfullscreen></iframe>`;
+      }
+      // Direct MP4 / WebM
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(clean)) {
+        return `<video controls playsinline controlsList="nodownload" src="${escapeHtml(clean)}"></video>`;
+      }
+      // Generic embed fallback
+      return `<iframe src="${escapeHtml(clean)}" allowfullscreen></iframe>`;
+    }
+
+    window.playLesson = function(lessonId) {
+      const lesson = state.currentCourseLessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      state.activeLessonId = lessonId;
+      $('currentLessonTitle').textContent = lesson.title;
+      $('videoContainer').innerHTML = buildVideoPlayerHtml(lesson.video_url);
+
+      $('courseLessonsList').innerHTML = state.currentCourseLessons.map((l, idx) => `
+        <div class="lesson-item ${l.id === lessonId ? 'active' : ''}" onclick="playLesson(${l.id})">
+          <div>
+            <strong>${idx + 1}. ${escapeHtml(l.title)}</strong>
+          </div>
+          <span class="pill">${l.id === lessonId ? 'يعمل الآن' : 'تشغيل'}</span>
+        </div>
+      `).join('');
+    };
+
+    $('backFromCourseBtn').addEventListener('click', () => {
+      $('videoContainer').innerHTML = '';
+      $('coursePlayerView').classList.add('hidden');
+      const activeTab = document.querySelector('[data-student-tab].active').dataset.studentTab;
+      $('studentMyCoursesTab').classList.toggle('hidden', activeTab !== 'my-courses');
+      $('studentSearchTab').classList.toggle('hidden', activeTab !== 'search');
+    });
+
+    // ====== شاشات المدير ======
+    document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.adminTab;
+        const map = {
+          'dashboard': 'adminDashboardTab',
+          'students': 'adminStudentsTab',
+          'teachers': 'adminTeachersTab',
+          'courses': 'adminCoursesTab',
+          'lessons': 'adminLessonsTab',
+          'email-settings': 'adminEmailSettingsTab'
+        };
+        Object.values(map).forEach(id => $(id).classList.add('hidden'));
+        $(map[tab]).classList.remove('hidden');
+      });
+    });
+
+    async function loadAdminData() {
+      const [sRes, tRes, cRes, eRes, lRes] = await Promise.all([
+        sb.from('students').select('*').order('created_at', { ascending: false }),
+        sb.from('teachers').select('*').order('id', { ascending: true }),
+        sb.from('courses').select('*').order('id', { ascending: true }),
+        sb.from('enrollments').select('*').order('created_at', { ascending: false }),
+        sb.from('lessons').select('*').order('sort_order', { ascending: true })
+      ]);
+
+      state.allStudents = sRes.data || [];
+      state.teachers = tRes.data || [];
+      state.courses = cRes.data || [];
+      state.allEnrollments = eRes.data || [];
+      state.allLessons = lRes.data || [];
+
+      renderAdminDashboard();
+      renderAdminStudents();
+      renderAdminTeachers();
+      renderAdminCourses();
+      renderAdminLessonsTab();
+      fillEmailSettingsForm();
+    }
+
+    function renderAdminDashboard() {
+      const total = state.allStudents.length;
+      const active = state.allStudents.filter(s => s.status === 'active').length;
+      const pending = state.allStudents.filter(s => s.status === 'pending').length;
+      const removed = state.allStudents.filter(s => s.status === 'removed').length;
+
+      $('globalStatsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">إجمالي المسجلين</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--success)">${active}</div><div class="stat-label">الطلاب المفعّلون</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--warning)">${pending}</div><div class="stat-label">قيد المراجعة</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--danger)">${removed}</div><div class="stat-label">مُزالون</div></div>
+      `;
+
+      // إحصائيات المدرسين
+      $('teacherStatsBody').innerHTML = state.teachers.length
+        ? state.teachers.map(t => {
+            const tCourses = state.courses.filter(c => c.teacher_id === t.id);
+            const cIds = tCourses.map(c => c.id);
+            const relEnr = state.allEnrollments.filter(e => cIds.includes(e.course_id));
+            const actCount = relEnr.filter(e => e.status === 'active').length;
+            const remCount = relEnr.filter(e => e.status === 'removed').length;
+            return `
+              <tr>
+                <td><strong>${escapeHtml(t.name)}</strong></td>
+                <td>${tCourses.length}</td>
+                <td>${relEnr.length}</td>
+                <td><span class="pill active">${actCount}</span></td>
+                <td><span class="pill removed">${remCount}</span></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="5" class="muted">لا يوجد مدرسون بعد</td></tr>';
+
+      // إحصائيات الكورسات
+      $('courseStatsBody').innerHTML = state.courses.length
+        ? state.courses.map(c => {
+            const t = teacherById(c.teacher_id);
+            const relEnr = state.allEnrollments.filter(e => e.course_id === c.id);
+            const actCount = relEnr.filter(e => e.status === 'active').length;
+            const remCount = relEnr.filter(e => e.status === 'removed').length;
+            return `
+              <tr>
+                <td><strong>${escapeHtml(c.title)}</strong></td>
+                <td>${escapeHtml(t.name)}</td>
+                <td>${c.is_visible ? '<span class="pill active">ظاهر</span>' : '<span class="pill">مخفي</span>'}</td>
+                <td><span class="pill active">${actCount}</span></td>
+                <td><span class="pill removed">${remCount}</span></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="5" class="muted">لا توجد كورسات بعد</td></tr>';
+    }
+
+    // إدارة الطلاب
+    function renderAdminStudents() {
+      const q = ($('adminStudentSearch').value || '').trim().toLowerCase();
+      const filter = $('adminStudentFilter').value;
+
+      const list = state.allStudents.filter(s => {
+        const matchStatus = filter === 'all' || s.status === filter;
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) || String(s.id).includes(q);
+        return matchStatus && matchQ;
+      });
+
+      $('adminStudentsBody').innerHTML = list.length
+        ? list.map(s => {
+            const activeCourses = state.allEnrollments
+              .filter(e => e.student_id === s.id && e.status === 'active')
+              .map(e => state.courses.find(c => c.id === e.course_id)?.title || `#${e.course_id}`);
+
+            return `
+              <tr>
+                <td><strong>#${s.id}</strong></td>
+                <td>${escapeHtml(s.name)}</td>
+                <td>${escapeHtml(s.email)}</td>
+                <td><span class="pill ${s.status}">${statusLabel(s.status)}</span></td>
+                <td>${activeCourses.length ? activeCourses.map(c => `<span class="pill active">${escapeHtml(c)}</span>`).join(' ') : '<span class="muted">لا يوجد</span>'}</td>
+                <td>
+                  <div class="row-flex">
+                    <button class="btn btn-success btn-sm" onclick="openApproveModal(${s.id})">موافقة وربط بكورس</button>
+                    ${s.status !== 'removed' ? `<button class="btn btn-danger btn-sm" onclick="removeStudentAccess(${s.id})">إزالة</button>` : ''}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="6" class="muted">لا يوجد طلاب مطابقون</td></tr>';
+    }
+
+    $('adminStudentSearch').addEventListener('input', renderAdminStudents);
+    $('adminStudentFilter').addEventListener('change', renderAdminStudents);
+
+    window.openApproveModal = function(studentId) {
+      const s = state.allStudents.find(x => x.id === studentId);
+      if (!s) return;
+      if (!state.courses.length) {
+        showToast('أضف كورسًا أولاً من تبويب الكورسات', 'error');
+        return;
+      }
+      const options = state.courses.map(c => {
+        const t = teacherById(c.teacher_id);
+        return `<option value="${c.id}">${escapeHtml(c.title)} (${escapeHtml(t.name)})</option>`;
+      }).join('');
+
+      openModal(`موافقة وربط الطالب: ${s.name}`, `
+        <form id="approveForm">
+          <div class="field">
+            <label for="approveCourseId">اختر الكورس</label>
+            <select id="approveCourseId" class="select" required>${options}</select>
+          </div>
+          <div class="field">
+            <label for="approveNote">ملاحظة المدير (اختياري)</label>
+            <input id="approveNote" class="input" type="text" placeholder="مثال: دفع شهر ديسمبر على واتساب" />
+          </div>
+          <button class="btn btn-success btn-block" type="submit">تفعيل الطالب وإرسال الإيميل</button>
+        </form>
+      `);
+
+      $('approveForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const courseId = Number($('approveCourseId').value);
+        const note = $('approveNote').value.trim();
+
+        const { error: sErr } = await sb.from('students').update({ status: 'active' }).eq('id', studentId);
+        if (sErr) { showToast('خطأ في تحديث الطالب: ' + sErr.message, 'error'); return; }
+
+        const { error: eErr } = await sb.from('enrollments').upsert({
+          student_id: studentId,
+          course_id: courseId,
+          status: 'active',
+          approved_at: new Date().toISOString(),
+          removed_at: null,
+          admin_note: note
+        }, { onConflict: 'student_id,course_id' });
+
+        if (eErr) { showToast('خطأ في ربط الكورس: ' + eErr.message, 'error'); return; }
+
+        const course = state.courses.find(c => c.id === courseId);
+        const sent = await sendActivationEmail(s, course);
+
+        closeModal();
+        await loadAdminData();
+        if (sent) {
+          showToast('تم تفعيل الطالب وإرسال إيميل التفعيل تلقائيًا!', 'success');
+        } else {
+          openModal('تم تفعيل الطالب بنجاح', `
+            <p>تم تفعيل <strong>${escapeHtml(s.name)}</strong> وربطه بكورس <strong>${escapeHtml(course?.title || '')}</strong>.</p>
+            <p class="muted">لإرسال إيميل التفعيل يدويًا الآن (أو اربط EmailJS من تبويب "إعدادات الإيميل" ليُرسل تلقائيًا):</p>
+            <a class="btn btn-primary btn-block" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(s.email)}&su=${encodeURIComponent('تم تفعيل حسابك في منصة علمني')}&body=${encodeURIComponent(`مرحبًا ${s.name}،\n\nتم تفعيل حسابك في منصة علمني بنجاح وربطه بكورس: ${course?.title || ''}.\nيمكنك الآن الدخول ومشاهدة الدروس.\n\nرقمك الخاص: #${s.id}`)}">
+              إرسال إيميل التفعيل عبر Gmail الآن
+            </a>
+          `);
+        }
+      });
+    };
+
+    async function sendActivationEmail(student, course) {
+      const cfg = state.emailConfig;
+      if (!cfg?.publicKey || !cfg?.serviceId || !cfg?.templateId || !window.emailjs) {
+        return false;
+      }
+      try {
+        window.emailjs.init({ publicKey: cfg.publicKey });
+        await window.emailjs.send(cfg.serviceId, cfg.templateId, {
+          to_email: student.email,
+          to_name: student.name,
+          student_id: `#${student.id}`,
+          course_name: course?.title || '',
+          platform_name: 'منصة علمني'
+        });
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast('تم التفعيل، لكن تعذر إرسال الإيميل عبر EmailJS', 'error');
+        return false;
+      }
+    }
+
+    window.removeStudentAccess = async function(studentId) {
+      const s = state.allStudents.find(x => x.id === studentId);
+      if (!confirm(`هل تريد بالتأكيد إزالة صلاحية الدخول عن الطالب "${s?.name}"؟`)) return;
+
+      const { error: sErr } = await sb.from('students').update({ status: 'removed' }).eq('id', studentId);
+      if (sErr) { showToast('خطأ: ' + sErr.message, 'error'); return; }
+
+      await sb.from('enrollments')
+        .update({ status: 'removed', removed_at: new Date().toISOString() })
+        .eq('student_id', studentId)
+        .eq('status', 'active');
+
+      showToast('تمت إزالة صلاحية الطالب بنجاح');
+      await loadAdminData();
+    };
+
+    // إدارة المدرسين
+    function renderAdminTeachers() {
+      $('adminTeachersGrid').innerHTML = state.teachers.length
+        ? state.teachers.map(t => `
+            <div class="card">
+              <div class="space-between">
+                <div class="teacher-chip">
+                  <span class="teacher-avatar">${escapeHtml(t.name.charAt(0))}</span>
+                  <strong style="color:var(--text); font-size:1.05rem;">${escapeHtml(t.name)}</strong>
+                </div>
+              </div>
+              <p class="muted" style="font-size:0.9rem; margin:10px 0;">${escapeHtml(t.bio || 'بدون نبذة')}</p>
+              <div class="row-flex">
+                <button class="btn btn-outline btn-sm" onclick="openTeacherModal(${t.id})">تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">حذف</button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="card"><p class="muted">لم تضف أي مدرس بعد.</p></div>';
+    }
+
+    $('addTeacherBtn').addEventListener('click', () => openTeacherModal(null));
+
+    window.openTeacherModal = function(id) {
+      const t = id ? state.teachers.find(x => x.id === id) : null;
+      openModal(t ? 'تعديل مدرس' : 'إضافة مدرس جديد', `
+        <form id="teacherForm">
+          <div class="field">
+            <label for="tName">اسم المدرس</label>
+            <input id="tName" class="input" type="text" required value="${escapeHtml(t?.name || '')}" />
+          </div>
+          <div class="field">
+            <label for="tBio">نبذة قصيرة</label>
+            <textarea id="tBio" class="textarea">${escapeHtml(t?.bio || '')}</textarea>
+          </div>
+          <div class="field">
+            <label for="tAvatar">رابط صورة المدرس (اختياري)</label>
+            <input id="tAvatar" class="input" type="url" value="${escapeHtml(t?.avatar_url || '')}" placeholder="https://..." />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">حفظ</button>
+        </form>
+      `);
+
+      $('teacherForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          name: $('tName').value.trim(),
+          bio: $('tBio').value.trim(),
+          avatar_url: $('tAvatar').value.trim()
+        };
+        const { error } = t
+          ? await sb.from('teachers').update(payload).eq('id', t.id)
+          : await sb.from('teachers').insert(payload);
+        if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+        closeModal();
+        showToast('تم الحفظ بنجاح', 'success');
+        await loadAdminData();
+      });
+    };
+
+    window.deleteTeacher = async function(id) {
+      if (!confirm('حذف المدرس سيحذف كورساته ودروسه أيضًا. هل أنت متأكد؟')) return;
+      const { error } = await sb.from('teachers').delete().eq('id', id);
+      if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+      showToast('تم الحذف');
+      await loadAdminData();
+    };
+
+    // إدارة الكورسات
+    function renderAdminCourses() {
+      $('adminCoursesGrid').innerHTML = state.courses.length
+        ? state.courses.map(c => {
+            const t = teacherById(c.teacher_id);
+            return `
+              <div class="card">
+                <div class="space-between">
+                  <span class="muted" style="font-size:0.88rem;">${escapeHtml(t.name)}</span>
+                  <span class="pill ${c.is_visible ? 'active' : ''}">${c.is_visible ? 'ظاهر' : 'مخفي'}</span>
+                </div>
+                <h3 style="margin:8px 0;">${escapeHtml(c.title)}</h3>
+                <p class="muted" style="font-size:0.9rem; margin-top:0;">${escapeHtml(c.description || '')}</p>
+                <div class="row-flex">
+                  <button class="btn btn-outline btn-sm" onclick="openCourseModal(${c.id})">تعديل</button>
+                  <button class="btn btn-warning btn-sm" onclick="toggleCourseVisibility(${c.id}, ${!c.is_visible})">${c.is_visible ? 'إخفاء' : 'إظهار'}</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id})">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="card"><p class="muted">لم تضف أي كورس بعد.</p></div>';
+    }
+
+    $('addCourseBtn').addEventListener('click', () => openCourseModal(null));
+
+    window.openCourseModal = function(id) {
+      if (!state.teachers.length) {
+        showToast('أضف مدرسًا أولاً من تبويب المدرسون', 'error');
+        return;
+      }
+      const c = id ? state.courses.find(x => x.id === id) : null;
+      const teacherOpts = state.teachers.map(t =>
+        `<option value="${t.id}" ${c?.teacher_id === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`
+      ).join('');
+
+      openModal(c ? 'تعديل كورس' : 'إضافة كورس جديد', `
+        <form id="courseForm">
+          <div class="field">
+            <label for="cTeacher">المدرس</label>
+            <select id="cTeacher" class="select" required>${teacherOpts}</select>
+          </div>
+          <div class="field">
+            <label for="cTitle">اسم الكورس</label>
+            <input id="cTitle" class="input" type="text" required value="${escapeHtml(c?.title || '')}" />
+          </div>
+          <div class="field">
+            <label for="cDesc">الوصف</label>
+            <textarea id="cDesc" class="textarea">${escapeHtml(c?.description || '')}</textarea>
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input id="cVisible" type="checkbox" ${c ? (c.is_visible ? 'checked' : '') : 'checked'} />
+              ظاهر للطلاب في البحث
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">حفظ الكورس</button>
+        </form>
+      `);
+
+      $('courseForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          teacher_id: Number($('cTeacher').value),
+          title: $('cTitle').value.trim(),
+          description: $('cDesc').value.trim(),
+          is_visible: $('cVisible').checked
+        };
+        const { error } = c
+          ? await sb.from('courses').update(payload).eq('id', c.id)
+          : await sb.from('courses').insert(payload);
+        if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+        closeModal();
+        showToast('تم حفظ الكورس', 'success');
+        await loadAdminData();
+      });
+    };
+
+    window.toggleCourseVisibility = async function(id, visible) {
+      const { error } = await sb.from('courses').update({ is_visible: visible }).eq('id', id);
+      if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+      await loadAdminData();
+    };
+
+    window.deleteCourse = async function(id) {
+      if (!confirm('هل تريد حذف هذا الكورس وجميع دروسه؟')) return;
+      const { error } = await sb.from('courses').delete().eq('id', id);
+      if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+      showToast('تم حذف الكورس');
+      await loadAdminData();
+    };
+
+    // إدارة الدروس
+    function renderAdminLessonsTab() {
+      const select = $('lessonCourseSelect');
+      const prevVal = select.value;
+      select.innerHTML = state.courses.length
+        ? state.courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)} (${escapeHtml(teacherById(c.teacher_id).name)})</option>`).join('')
+        : '<option value="">أضف كورسًا أولاً</option>';
+      if (prevVal && state.courses.some(c => String(c.id) === prevVal)) {
+        select.value = prevVal;
+      }
+      renderLessonsForSelectedCourse();
+    }
+
+    $('lessonCourseSelect').addEventListener('change', renderLessonsForSelectedCourse);
+
+    function renderLessonsForSelectedCourse() {
+      const courseId = Number($('lessonCourseSelect').value);
+      if (!courseId) {
+        $('adminLessonsList').innerHTML = '<div class="card"><p class="muted">لا توجد كورسات بعد.</p></div>';
+        return;
+      }
+      const lessons = state.allLessons
+        .filter(l => l.course_id === courseId)
+        .sort((a, b) => a.sort_order - b.sort_order);
+
+      $('adminLessonsList').innerHTML = lessons.length
+        ? lessons.map(l => `
+            <div class="card" style="padding:14px;">
+              <div class="space-between">
+                <div>
+                  <strong>${l.sort_order}. ${escapeHtml(l.title)}</strong>
+                  <div class="muted" style="font-size:0.84rem; word-break:break-all;">${escapeHtml(l.video_url)}</div>
+                </div>
+                <div class="row-flex">
+                  <button class="btn btn-outline btn-sm" onclick="openLessonModal(${l.id})">تعديل</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteLesson(${l.id})">حذف</button>
+                </div>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="card"><p class="muted">لا توجد دروس في هذا الكورس بعد.</p></div>';
+    }
+
+    $('addLessonBtn').addEventListener('click', () => openLessonModal(null));
+
+    window.openLessonModal = function(id) {
+      const courseId = Number($('lessonCourseSelect').value);
+      if (!courseId) { showToast('اختر كورسًا أولاً', 'error'); return; }
+      const l = id ? state.allLessons.find(x => x.id === id) : null;
+      const nextOrder = state.allLessons.filter(x => x.course_id === courseId).length + 1;
+
+      openModal(l ? 'تعديل درس' : 'إضافة درس جديد', `
+        <form id="lessonForm">
+          <div class="field">
+            <label for="lTitle">عنوان الدرس</label>
+            <input id="lTitle" class="input" type="text" required value="${escapeHtml(l?.title || '')}" />
+          </div>
+          <div class="field">
+            <label for="lUrl">رابط الفيديو (يوتيوب غير مدرج أو Google Drive أو رابط مباشر)</label>
+            <input id="lUrl" class="input" type="url" required value="${escapeHtml(l?.video_url || '')}" placeholder="https://youtu.be/..." />
+          </div>
+          <div class="field">
+            <label for="lOrder">الترتيب</label>
+            <input id="lOrder" class="input" type="number" min="1" required value="${l ? l.sort_order : nextOrder}" />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">حفظ الدرس</button>
+        </form>
+      `);
+
+      $('lessonForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          course_id: l ? l.course_id : courseId,
+          title: $('lTitle').value.trim(),
+          video_url: $('lUrl').value.trim(),
+          sort_order: Number($('lOrder').value) || 1
+        };
+        const { error } = l
+          ? await sb.from('lessons').update(payload).eq('id', l.id)
+          : await sb.from('lessons').insert(payload);
+        if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+        closeModal();
+        showToast('تم حفظ الدرس', 'success');
+        await loadAdminData();
+      });
+    };
+
+    window.deleteLesson = async function(id) {
+      if (!confirm('هل تريد حذف هذا الدرس؟')) return;
+      const { error } = await sb.from('lessons').delete().eq('id', id);
+      if (error) { showToast('خطأ: ' + error.message, 'error'); return; }
+      showToast('تم حذف الدرس');
+      await loadAdminData();
+    };
+
+    // إعدادات EmailJS
+    function fillEmailSettingsForm() {
+      $('ejsPublicKey').value = state.emailConfig.publicKey || '';
+      $('ejsServiceId').value = state.emailConfig.serviceId || '';
+      $('ejsTemplateId').value = state.emailConfig.templateId || '';
+    }
+
+    $('emailSettingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cfg = {
+        publicKey: $('ejsPublicKey').value.trim(),
+        serviceId: $('ejsServiceId').value.trim(),
+        templateId: $('ejsTemplateId').value.trim()
+      };
+      state.emailConfig = cfg;
+      localStorage.setItem('allemni_emailjs', JSON.stringify(cfg));
+      showToast('تم حفظ إعدادات الإيميل على هذا المتصفح', 'success');
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
